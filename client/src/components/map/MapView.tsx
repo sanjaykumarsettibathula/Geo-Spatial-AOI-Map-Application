@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { MapContainer, TileLayer, WMSTileLayer, ZoomControl, FeatureGroup, Polygon, Marker, useMapEvents, useMap } from "react-leaflet";
 import { Icon, LatLng, type LatLngTuple } from "leaflet";
-import { Layers, Map as MapIcon, MousePointer2, Trash2 } from "lucide-react";
+import { Layers, Map as MapIcon, MousePointer2, Trash2, Scaling, Activity, Spline, Pentagon, MousePointerClick, Move } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Fix Leaflet icon issues in React
@@ -76,7 +76,16 @@ const MapController = ({
         <Marker key={i} position={p} interactive={false} opacity={0.6} />
       ))}
       {points.length > 1 && (
-        <Polygon positions={points} pathOptions={{ color: "#ea580c", dashArray: "5, 10", fillOpacity: 0.1 }} />
+        <Polygon 
+            positions={points} 
+            pathOptions={{ 
+                color: "#fef3c7", // Light beige/yellow border
+                weight: 3,
+                fillColor: "transparent", 
+                fillOpacity: 0,
+                dashArray: "5, 10"
+            }} 
+        />
       )}
     </>
   );
@@ -94,7 +103,7 @@ export default function MapView({ aois, onAOICreated, isDrawing, setIsDrawing, c
       id: crypto.randomUUID(),
       name: `Area ${aois.length + 1}`,
       points: points,
-      color: "#ea580c",
+      color: "#fde68a", // Light beige
       visible: true,
     };
     onAOICreated(newAOI);
@@ -102,7 +111,7 @@ export default function MapView({ aois, onAOICreated, isDrawing, setIsDrawing, c
   };
 
   return (
-    <div className="relative w-full h-full bg-slate-100 overflow-hidden">
+    <div className="relative w-full h-full bg-slate-900 overflow-hidden">
       <MapContainer
         center={defaultCenter}
         zoom={zoom}
@@ -112,10 +121,10 @@ export default function MapView({ aois, onAOICreated, isDrawing, setIsDrawing, c
         ref={mapRef}
       >
         {/* Base Layer: OpenStreetMap for reference (or could be blank if WMS covers everything) */}
-        <TileLayer
+        {/* <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-        />
+        /> */}
 
         {/* WMS Layer: NRW DOP */}
         <WMSTileLayer
@@ -124,7 +133,7 @@ export default function MapView({ aois, onAOICreated, isDrawing, setIsDrawing, c
           format="image/png"
           transparent={true}
           attribution="Geobasis NRW"
-          opacity={0.9}
+          opacity={1}
         />
 
         {/* Map Logic Controller */}
@@ -140,7 +149,12 @@ export default function MapView({ aois, onAOICreated, isDrawing, setIsDrawing, c
             <Polygon
               key={aoi.id}
               positions={aoi.points}
-              pathOptions={{ color: aoi.color, fillColor: aoi.color, fillOpacity: 0.2, weight: 2 }}
+              pathOptions={{ 
+                  color: "#fef3c7", // Light beige border 
+                  weight: 3,
+                  fillColor: "transparent", 
+                  fillOpacity: 0 
+              }}
             />
           )
         ))}
@@ -148,21 +162,53 @@ export default function MapView({ aois, onAOICreated, isDrawing, setIsDrawing, c
         <ZoomControl position="topleft" />
       </MapContainer>
 
-      {/* Map Overlay Controls */}
-      <div className="absolute top-4 left-14 z-[1000] flex flex-col gap-2">
-         <div className="bg-white p-2 rounded-md shadow-md border border-gray-200 cursor-pointer hover:bg-gray-50 transition-colors">
-            <MapIcon className="w-5 h-5 text-gray-700" />
-         </div>
-         <div className="bg-white p-2 rounded-md shadow-md border border-gray-200 cursor-pointer hover:bg-gray-50 transition-colors">
-            <Layers className="w-5 h-5 text-gray-700" />
-         </div>
+      {/* Floating Drawing Toolbar (Right Side - Matches Screenshot) */}
+      <div className="absolute bottom-8 right-4 z-[1000] flex flex-col bg-white rounded-lg shadow-xl overflow-hidden w-12 items-center py-2 gap-4">
+          {/* Line Tool */}
+          <div className="p-2 cursor-pointer hover:text-primary text-gray-400 transition-colors">
+              <Activity className="w-5 h-5 rotate-90" />
+          </div>
+           {/* Curve Tool */}
+           <div className="p-2 cursor-pointer hover:text-primary text-gray-400 transition-colors">
+              <Spline className="w-5 h-5" />
+          </div>
+          {/* Polygon Tool */}
+          <div className="p-2 cursor-pointer hover:text-primary text-gray-400 transition-colors">
+               <Pentagon className="w-5 h-5" />
+          </div>
+          
+          <div className="w-8 h-px bg-gray-200" />
+
+          {/* Cursor Tool */}
+          <div 
+            className={cn(
+                "p-2 cursor-pointer transition-colors",
+                !isDrawing ? "text-primary" : "text-gray-400 hover:text-primary"
+            )}
+            onClick={() => setIsDrawing(false)}
+          >
+              <MousePointer2 className="w-5 h-5" />
+          </div>
+
+           {/* Select/Draw Area Tool (Active State Styling) */}
+           <div 
+                className={cn(
+                    "p-2 cursor-pointer transition-colors relative",
+                    isDrawing ? "text-primary" : "text-gray-400 hover:text-primary"
+                )}
+                onClick={() => setIsDrawing(true)}
+           >
+              <Scaling className={cn("w-5 h-5", isDrawing && "stroke-[2.5px]")} />
+              {isDrawing && (
+                  <div className="absolute right-0 top-0 bottom-0 w-1 bg-primary rounded-l-full" />
+              )}
+          </div>
       </div>
       
-      {/* Status Badge */}
+      {/* Status Badge - Only show if drawing */}
       {isDrawing && (
-         <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] bg-primary text-primary-foreground px-4 py-2 rounded-full shadow-lg animate-in fade-in slide-in-from-top-4 font-medium text-sm border border-orange-600 flex items-center gap-2">
-            <MousePointer2 className="w-4 h-4" />
-            <span>Drawing Mode Active: Click map to add points, Double-click to finish</span>
+         <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] bg-black/70 text-white px-4 py-2 rounded-md shadow-lg animate-in fade-in slide-in-from-top-4 font-medium text-sm flex items-center gap-2 backdrop-blur-md">
+            <span>Areas created</span>
          </div>
       )}
     </div>

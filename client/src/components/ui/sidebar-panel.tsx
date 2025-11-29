@@ -48,27 +48,30 @@ export default function Sidebar({ aois, setAois, onStartDrawing, isDrawing, onLo
   };
 
   return (
-    <div className="h-full w-[400px] bg-white border-r border-sidebar-border flex flex-col shadow-xl z-10 relative font-sans">
+    <div className="h-full w-[350px] bg-white border-r border-sidebar-border flex flex-col shadow-xl z-10 relative font-sans">
       {/* Header */}
-      <div className="p-4 border-b border-sidebar-border flex items-center gap-2">
-        <Button variant="ghost" size="icon" className="h-8 w-8 -ml-2 text-muted-foreground">
+      <div className="h-16 border-b border-sidebar-border flex items-center px-2">
+        <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
           <ChevronLeft className="w-5 h-5" />
         </Button>
-        <h1 className="text-lg font-medium text-primary tracking-tight">Define Project Scope</h1>
+        <h1 className="text-orange-500 text-lg font-normal ml-2">Define Project Scope</h1>
       </div>
 
       <ScrollArea className="flex-1">
         <Accordion type="single" collapsible defaultValue="aoi" className="w-full">
           
           {/* Section 1: Select Base Image */}
-          <AccordionItem value="base-image" className="border-b border-sidebar-border px-4">
-            <AccordionTrigger className="hover:no-underline py-4">
-              <div className="flex items-center gap-3 text-foreground/80">
-                <Layers className="w-4 h-4 text-muted-foreground" />
-                <span className="font-medium">Select Base Image</span>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent>
+          <AccordionItem value="base-image" className="border-b border-sidebar-border">
+            <div className="flex items-center px-4 py-4 cursor-pointer w-full">
+                <AccordionTrigger className="hover:no-underline py-0 flex-1">
+                    <div className="flex items-center gap-2 text-gray-600 font-normal text-base">
+                        <div className="w-4 flex justify-center"><span className="text-xs">▶</span></div>
+                        <span>Select Base Image</span>
+                    </div>
+                </AccordionTrigger>
+                <Plus className="w-5 h-5 text-gray-400 ml-auto" />
+            </div>
+            <AccordionContent className="px-8">
               <div className="p-2 bg-secondary/30 rounded-md text-sm text-muted-foreground">
                 Default: NRW DOP (Satellite)
               </div>
@@ -76,120 +79,79 @@ export default function Sidebar({ aois, setAois, onStartDrawing, isDrawing, onLo
           </AccordionItem>
 
           {/* Section 2: Define Area of Interest */}
-          <AccordionItem value="aoi" className="border-b border-sidebar-border px-4">
-            <AccordionTrigger className="hover:no-underline py-4">
-              <div className="flex items-center gap-3 text-foreground/80">
-                <MapIcon className="w-4 h-4 text-muted-foreground" />
-                <span className="font-medium">Define Area of Interest</span>
-              </div>
-              <div className="ml-auto mr-2">
-                 <Plus className="w-4 h-4 text-muted-foreground hover:text-primary transition-colors" />
-              </div>
-            </AccordionTrigger>
-            <AccordionContent className="pt-2 pb-6 space-y-6">
-              
-              {/* Search & Tools */}
-              <div className="space-y-3">
-                <form onSubmit={handleSearch} className="relative">
-                  {isSearching ? (
-                    <Loader2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground animate-spin" />
-                  ) : (
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  )}
-                  <Input 
-                    placeholder="Search for a city, town..." 
-                    className="pl-9 bg-secondary/50 border-transparent hover:bg-secondary/80 transition-colors focus-visible:bg-white focus-visible:ring-primary/20 h-10"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
-                </form>
-
-                <div className="grid grid-cols-1 gap-2">
-                    <Button 
-                      variant={isDrawing ? "default" : "outline"}
-                      className={cn(
-                        "justify-start gap-2 h-10 font-medium transition-all",
-                        isDrawing 
-                          ? "bg-primary text-primary-foreground shadow-md" 
-                          : "bg-white hover:bg-secondary/50 border-dashed border-2 text-foreground/70"
-                      )}
-                      onClick={onStartDrawing}
-                    >
-                      <MousePointer2 className="w-4 h-4" />
-                      {isDrawing ? "Finish Drawing" : "Draw area on map"}
-                    </Button>
-
-                    <Button variant="ghost" className="justify-start gap-2 h-10 text-muted-foreground hover:text-foreground bg-secondary/20 hover:bg-secondary/40">
-                      <Upload className="w-4 h-4" />
-                      Upload a shape file
-                    </Button>
-                </div>
-              </div>
-
-              {/* Areas List */}
-              <div className="space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground pl-1">Areas created</h3>
-                <div className="space-y-1">
-                  {aois.length === 0 ? (
-                    <div className="text-center py-6 text-muted-foreground text-sm italic border border-dashed rounded-lg bg-secondary/10">
-                      No areas defined yet.
+          <AccordionItem value="aoi" className="border-b border-sidebar-border">
+            <div className="flex items-center px-4 py-4 cursor-pointer w-full bg-white">
+                 <AccordionTrigger className="hover:no-underline py-0 flex-1">
+                    <div className="flex items-center gap-2 text-gray-600 font-normal text-base">
+                        <div className="w-4 flex justify-center"><span className="text-xs rotate-90">▶</span></div>
+                        <span>Define Area of Interest</span>
                     </div>
-                  ) : (
-                    aois.map((aoi) => (
-                      <div 
-                        key={aoi.id} 
-                        className="group flex items-center justify-between p-2 pl-3 rounded-md border border-transparent hover:border-sidebar-border hover:bg-sidebar-accent/50 hover:shadow-sm transition-all duration-200 bg-white ring-1 ring-sidebar-border/50"
-                      >
-                        <div className="flex items-center gap-3 overflow-hidden">
-                          <div 
-                            className="w-3 h-3 rounded-full flex-shrink-0 ring-2 ring-offset-1 ring-offset-white" 
-                            style={{ backgroundColor: aoi.color, '--tw-ring-color': aoi.color } as any} 
-                          />
-                          <span className="font-medium text-sm truncate text-foreground/90">{aoi.name}</span>
-                        </div>
-                        
-                        <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity bg-white/80 rounded-md backdrop-blur-sm">
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="h-7 w-7 hover:text-primary"
-                            onClick={() => toggleVisibility(aoi.id)}
-                          >
-                            {aoi.visible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                          </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="h-7 w-7 hover:text-destructive"
-                            onClick={() => deleteAOI(aoi.id)}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-7 w-7">
-                            <MoreVertical className="w-3.5 h-3.5" />
-                          </Button>
-                        </div>
+                </AccordionTrigger>
+                <Plus className="w-5 h-5 text-gray-400 ml-auto" />
+            </div>
+            
+            <AccordionContent className="pt-0 pb-6 px-8">
+              
+              {/* Areas List */}
+              <div className="space-y-1 pl-2">
+                {aois.length === 0 ? (
+                  <div className="text-center py-6 text-muted-foreground text-sm italic border border-dashed rounded-lg bg-secondary/10">
+                    No areas defined yet.
+                  </div>
+                ) : (
+                  aois.map((aoi) => (
+                    <div 
+                      key={aoi.id} 
+                      className="group flex items-center justify-between py-2 pr-1 hover:bg-gray-50 transition-colors"
+                    >
+                      <div className="flex items-center gap-3 overflow-hidden">
+                        <div 
+                          className="w-4 h-4 flex-shrink-0 bg-[#fde68a]" 
+                        />
+                        <span className="text-sm text-gray-600 font-normal">{aoi.name}</span>
                       </div>
-                    ))
-                  )}
-                </div>
+                      
+                      <div className="flex items-center gap-1 text-gray-400">
+                         <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-6 w-6 hover:text-destructive p-0"
+                          onClick={() => deleteAOI(aoi.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-6 w-6 hover:text-primary p-0"
+                          onClick={() => toggleVisibility(aoi.id)}
+                        >
+                          {aoi.visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-6 w-6 p-0">
+                          <MoreVertical className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
 
             </AccordionContent>
           </AccordionItem>
 
           {/* Section 3: Define Objects */}
-          <AccordionItem value="objects" className="border-b border-sidebar-border px-4">
-            <AccordionTrigger className="hover:no-underline py-4">
-              <div className="flex items-center gap-3 text-foreground/80">
-                <Box className="w-4 h-4 text-muted-foreground" />
-                <span className="font-medium">Define Objects</span>
-              </div>
-              <div className="ml-auto mr-2">
-                 <Plus className="w-4 h-4 text-muted-foreground hover:text-primary transition-colors" />
-              </div>
-            </AccordionTrigger>
-            <AccordionContent>
+          <AccordionItem value="objects" className="border-b border-sidebar-border">
+             <div className="flex items-center px-4 py-4 cursor-pointer w-full">
+                <AccordionTrigger className="hover:no-underline py-0 flex-1">
+                    <div className="flex items-center gap-2 text-gray-600 font-normal text-base">
+                        <div className="w-4 flex justify-center"><span className="text-xs">▶</span></div>
+                        <span>Define Objects</span>
+                    </div>
+                </AccordionTrigger>
+                <Plus className="w-5 h-5 text-gray-400 ml-auto" />
+            </div>
+            <AccordionContent className="px-8">
               <div className="p-2 bg-secondary/30 rounded-md text-sm text-muted-foreground">
                 Configure object detection parameters here.
               </div>
@@ -198,13 +160,6 @@ export default function Sidebar({ aois, setAois, onStartDrawing, isDrawing, onLo
 
         </Accordion>
       </ScrollArea>
-
-      {/* Footer Action */}
-      <div className="p-4 border-t border-sidebar-border bg-white/50 backdrop-blur-sm">
-        <Button className="w-full h-12 text-base shadow-lg hover:shadow-xl transition-all bg-primary hover:bg-primary/90 font-semibold tracking-wide">
-          Confirm Project Scope
-        </Button>
-      </div>
     </div>
   );
 }
