@@ -1,18 +1,29 @@
 import React, { useState } from "react";
 import MapView, { type AOI } from "@/components/map/MapView";
 import Sidebar from "@/components/ui/sidebar-panel";
+import ProfilePanel from "@/components/ui/profile-panel";
+import SettingsPanel from "@/components/ui/settings-panel";
+import ProjectsPanel from "@/components/ui/projects-panel";
 import { Navigation, Home, LayoutGrid, User, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { LatLngTuple } from "leaflet";
+import { cn } from "@/lib/utils";
 
 export default function Dashboard() {
-  // Initialize with empty array
+  // Map State
   const [aois, setAois] = useState<AOI[]>([]);
   const [isDrawing, setIsDrawing] = useState(false);
   const [mapCenter, setMapCenter] = useState<LatLngTuple | undefined>(undefined);
 
-  // State to manage the Sidebar View Flow
+  // Navigation State
+  // 'dashboard' = Main View (Sidebar)
+  // 'profile' = Profile View
+  // 'settings' = Settings View
+  // 'projects' = Projects View
+  const [activePage, setActivePage] = useState<'dashboard' | 'profile' | 'settings' | 'projects'>('dashboard');
+
+  // Sidebar View Flow (only relevant when activePage === 'dashboard')
   const [sidebarView, setSidebarView] = useState<'initial' | 'searching' | 'list'>('initial');
 
   const handleAOICreated = (newAOI: AOI) => {
@@ -51,8 +62,12 @@ export default function Dashboard() {
 
       <div className="absolute top-0 left-0 bottom-0 z-10 flex pointer-events-none">
         
+        {/* Navigation Rail */}
         <div className="w-[72px] bg-[#0000007D] flex flex-col items-center py-6 gap-8 shadow-2xl text-gray-300 h-full pointer-events-auto backdrop-blur-sm">
-          <div className="mb-4 cursor-pointer text-orange-500 hover:text-orange-400 transition-colors">
+          <div 
+            className="mb-4 cursor-pointer text-orange-500 hover:text-orange-400 transition-colors"
+            onClick={() => setActivePage('dashboard')}
+          >
              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M22 2L2 8.5L10.5 11.5L15.5 18L22 2Z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
              </svg>
@@ -60,7 +75,13 @@ export default function Dashboard() {
           
           <Tooltip>
              <TooltipTrigger>
-                <div className="p-3 hover:text-white cursor-pointer transition-colors text-white/70 hover:bg-white/10 rounded-lg">
+                <div 
+                    className={cn(
+                        "p-3 hover:text-white cursor-pointer transition-colors rounded-lg",
+                        activePage === 'dashboard' ? "text-white bg-white/10" : "text-white/70 hover:bg-white/10"
+                    )}
+                    onClick={() => setActivePage('dashboard')}
+                >
                   <Home className="w-6 h-6" />
                 </div>
              </TooltipTrigger>
@@ -69,7 +90,13 @@ export default function Dashboard() {
 
           <Tooltip>
              <TooltipTrigger>
-                 <div className="p-3 hover:text-white cursor-pointer transition-colors text-white/70 hover:bg-white/10 rounded-lg">
+                 <div 
+                    className={cn(
+                        "p-3 hover:text-white cursor-pointer transition-colors rounded-lg",
+                        activePage === 'projects' ? "text-white bg-white/10" : "text-white/70 hover:bg-white/10"
+                    )}
+                    onClick={() => setActivePage('projects')}
+                 >
                     <LayoutGrid className="w-6 h-6" />
                   </div>
              </TooltipTrigger>
@@ -80,7 +107,13 @@ export default function Dashboard() {
 
           <Tooltip>
              <TooltipTrigger>
-                 <div className="p-3 hover:text-white cursor-pointer transition-colors text-white/70 hover:bg-white/10 rounded-lg">
+                 <div 
+                    className={cn(
+                        "p-3 hover:text-white cursor-pointer transition-colors rounded-lg",
+                        activePage === 'profile' ? "text-white bg-white/10" : "text-white/70 hover:bg-white/10"
+                    )}
+                    onClick={() => setActivePage('profile')}
+                 >
                     <User className="w-6 h-6" />
                   </div>
              </TooltipTrigger>
@@ -89,7 +122,13 @@ export default function Dashboard() {
 
           <Tooltip>
              <TooltipTrigger>
-                 <div className="p-3 hover:text-white cursor-pointer transition-colors text-white/70 hover:bg-white/10 rounded-lg">
+                 <div 
+                    className={cn(
+                        "p-3 hover:text-white cursor-pointer transition-colors rounded-lg",
+                        activePage === 'settings' ? "text-white bg-white/10" : "text-white/70 hover:bg-white/10"
+                    )}
+                    onClick={() => setActivePage('settings')}
+                 >
                     <Settings className="w-6 h-6" />
                   </div>
              </TooltipTrigger>
@@ -97,16 +136,33 @@ export default function Dashboard() {
           </Tooltip>
         </div>
 
+        {/* Main Panel Content - Switches based on activePage */}
         <div className="h-full pointer-events-auto shadow-2xl w-[314px]">
-          <Sidebar 
-            aois={aois} 
-            setAois={setAois} 
-            onStartDrawing={() => setIsDrawing(true)}
-            isDrawing={isDrawing}
-            onLocationSelect={handleLocationSelect}
-            currentView={sidebarView}
-            setView={setSidebarView}
-          />
+          
+          {activePage === 'dashboard' && (
+             <Sidebar 
+                aois={aois} 
+                setAois={setAois} 
+                onStartDrawing={() => setIsDrawing(true)}
+                isDrawing={isDrawing}
+                onLocationSelect={handleLocationSelect}
+                currentView={sidebarView}
+                setView={setSidebarView}
+             />
+          )}
+
+          {activePage === 'profile' && (
+            <ProfilePanel onBack={() => setActivePage('dashboard')} />
+          )}
+
+          {activePage === 'settings' && (
+            <SettingsPanel onBack={() => setActivePage('dashboard')} />
+          )}
+
+          {activePage === 'projects' && (
+            <ProjectsPanel onBack={() => setActivePage('dashboard')} />
+          )}
+
         </div>
       </div>
     </div>
