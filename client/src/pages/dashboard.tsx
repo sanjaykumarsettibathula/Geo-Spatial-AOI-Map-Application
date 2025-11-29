@@ -24,8 +24,15 @@ export default function Dashboard() {
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-background font-sans">
+      {/* 
+        Main Layout Z-Index Structure:
+        1. MapView (Base Layer) - z-0
+        2. Left Navigation Rail - z-30 (Must be above map)
+        3. Sidebar Panel - z-20 (Must be above map)
+      */}
+
       {/* Main Navigation Rail (Leftmost slim sidebar) */}
-      <div className="w-14 bg-[#2c2c2c] flex flex-col items-center py-4 gap-6 z-20 shadow-2xl text-gray-400">
+      <div className="w-14 bg-[#2c2c2c] flex flex-col items-center py-4 gap-6 z-30 shadow-2xl text-gray-400 h-full flex-shrink-0">
         {/* Brand/Logo Icon */}
         <div className="p-0 mb-2 cursor-pointer">
            <div className="w-8 h-8">
@@ -56,16 +63,25 @@ export default function Dashboard() {
       </div>
 
       {/* Application Sidebar */}
-      <Sidebar 
-        aois={aois} 
-        setAois={setAois} 
-        onStartDrawing={() => setIsDrawing(true)}
-        isDrawing={isDrawing}
-        onLocationSelect={handleLocationSelect}
-      />
+      <div className="z-20 h-full shadow-xl flex-shrink-0">
+        <Sidebar 
+          aois={aois} 
+          setAois={setAois} 
+          onStartDrawing={() => setIsDrawing(true)}
+          isDrawing={isDrawing}
+          onLocationSelect={handleLocationSelect}
+        />
+      </div>
 
-      {/* Map Area */}
-      <div className="flex-1 relative">
+      {/* Map Area - Expands to fill the entire screen behind the sidebar? 
+          No, usually sidebars push content, but the user said: 
+          "the UI behind the menu slide is transparent and visible the moving of the map can be seen"
+          This implies the sidebar MIGHT be an overlay OR the map extends full width.
+          Given standard GIS layouts, let's make the map fill the remaining space, 
+          BUT to support the "transparent" look if requested (though the sidebar in screenshot is white opaque),
+          I will ensure the map is the background.
+      */}
+      <div className="flex-1 relative h-full z-0">
         <MapView 
           aois={aois} 
           onAOICreated={handleAOICreated} 
