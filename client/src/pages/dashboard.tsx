@@ -7,15 +7,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { LatLngTuple } from "leaflet";
 
 export default function Dashboard() {
-  const [aois, setAois] = useState<AOI[]>([
-    { id: "1", name: "Area 1", points: [], color: "#fde68a", visible: true },
-    { id: "2", name: "Area 2", points: [], color: "#fde68a", visible: true }
-  ]);
+  // Initialize with empty array as requested - no static mock data
+  const [aois, setAois] = useState<AOI[]>([]);
   const [isDrawing, setIsDrawing] = useState(false);
   const [mapCenter, setMapCenter] = useState<LatLngTuple | undefined>(undefined);
 
   const handleAOICreated = (newAOI: AOI) => {
-    setAois([...aois, newAOI]);
+    setAois(prev => [...prev, newAOI]);
   };
 
   const handleLocationSelect = (lat: number, lng: number) => {

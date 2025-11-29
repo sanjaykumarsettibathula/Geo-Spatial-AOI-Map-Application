@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
-import { MapContainer, TileLayer, WMSTileLayer, ZoomControl, FeatureGroup, Polygon, Marker, useMapEvents, useMap } from "react-leaflet";
+import { MapContainer, WMSTileLayer, ZoomControl, Polygon, Marker, useMapEvents, useMap } from "react-leaflet";
 import { Icon, LatLng, type LatLngTuple } from "leaflet";
-import { Layers, Map as MapIcon, MousePointer2, Trash2, Scaling, Activity, Spline, Pentagon, MousePointerClick, Move } from "lucide-react";
+import { Activity, Spline, Pentagon, MousePointer2, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Fix Leaflet icon issues in React
@@ -16,6 +16,8 @@ Icon.Default.mergeOptions({
   iconUrl: markerIcon,
   iconRetinaUrl: markerIcon2x,
   shadowUrl: markerShadow,
+  iconSize: [12, 20],
+  iconAnchor: [6, 20]
 });
 
 // Types
@@ -59,15 +61,18 @@ const MapController = ({
   useMapEvents({
     click(e) {
       if (!isDrawing) return;
+      // Add point
       setPoints((prev) => [...prev, e.latlng]);
     },
     dblclick(e) {
       if (!isDrawing) return;
-      // Prevent the double click from adding a 3rd point in the same spot if click+dblclick fired rapidly
-      // Just finish the polygon
+      map.doubleClickZoom.disable(); // Ensure zoom doesn't happen
+      
+      // If we have enough points, finish
       if (points.length >= 3) {
         onComplete(points);
-        setPoints([]); // Reset after completion
+        setPoints([]);
+        setMousePos(null);
       }
     },
     mousemove(e) {
@@ -86,7 +91,7 @@ const MapController = ({
   return (
     <>
       {points.map((p, i) => (
-        <Marker key={i} position={p} interactive={false} opacity={0.8} icon={new Icon.Default({ iconSize: [10, 16], iconAnchor: [5, 16] })} />
+        <Marker key={i} position={p} interactive={false} opacity={0.8} />
       ))}
       
       {/* Dynamic Drawing Line - Shows the live path */}
@@ -95,13 +100,11 @@ const MapController = ({
             positions={currentPath} 
             pathOptions={{ 
                 color: "#fde68a", // Light beige/yellow 
-                weight: 3,
+                weight: 2,
                 opacity: 1,
                 fillColor: "#fde68a", 
-                fillOpacity: 0.1,
-                dashArray: "10, 10", // Dashed line while drawing
-                lineCap: "round",
-                lineJoin: "round"
+                fillOpacity: 0.2,
+                dashArray: "5, 5", // Dashed line while drawing
             }} 
         />
       )}
@@ -137,7 +140,7 @@ export default function MapView({ aois, onAOICreated, isDrawing, setIsDrawing, c
         zoomControl={false}
         className="w-full h-full z-0 cursor-crosshair"
         ref={mapRef}
-        doubleClickZoom={false} // Disable double click zoom to allow double click for finishing polygon
+        doubleClickZoom={false}
       >
         {/* WMS Layer: NRW DOP */}
         <WMSTileLayer
@@ -173,23 +176,24 @@ export default function MapView({ aois, onAOICreated, isDrawing, setIsDrawing, c
           )
         ))}
         
-        {/* Native Leaflet Zoom Control - positioned to match screenshot (Top Right, but slightly offset) */}
+        {/* Native Leaflet Zoom Control */}
         <ZoomControl position="topright" />
       </MapContainer>
 
-      {/* Floating Drawing Toolbar (Right Side) */}
-      <div className="absolute bottom-12 right-4 z-[1000] flex flex-col bg-white rounded-xl shadow-2xl overflow-hidden w-14 items-center py-2 gap-1 border border-gray-100">
+      {/* Floating Drawing Toolbar (Right Side) - Pixel Perfect Match to Image */}
+      <div className="absolute bottom-24 right-4 z-[1000] flex flex-col bg-white rounded-2xl shadow-xl w-12 items-center py-4 gap-4 select-none">
+          
           {/* Line Tool */}
           <TooltipTriggerComponent label="Draw Line">
-             <div className="p-3 cursor-pointer hover:bg-orange-50 text-[#8f4f4f] transition-colors rounded-md">
-                <Activity className="w-5 h-5 rotate-90 stroke-[1.5px]" />
+             <div className="p-1 cursor-pointer hover:text-[#8f4f4f] text-[#5c3a3a] transition-colors">
+                <Activity className="w-6 h-6 rotate-90 stroke-[1.5px]" />
              </div>
           </TooltipTriggerComponent>
 
            {/* Curve Tool */}
            <TooltipTriggerComponent label="Draw Curve">
-             <div className="p-3 cursor-pointer hover:bg-orange-50 text-[#8f4f4f] transition-colors rounded-md">
-                <Spline className="w-5 h-5 stroke-[1.5px]" />
+             <div className="p-1 cursor-pointer hover:text-[#8f4f4f] text-[#5c3a3a] transition-colors">
+                <Spline className="w-6 h-6 stroke-[1.5px]" />
              </div>
           </TooltipTriggerComponent>
 
@@ -197,37 +201,36 @@ export default function MapView({ aois, onAOICreated, isDrawing, setIsDrawing, c
           <TooltipTriggerComponent label="Draw Polygon">
               <div 
                 className={cn(
-                    "p-3 cursor-pointer transition-colors relative rounded-md",
-                    isDrawing ? "bg-orange-50 text-[#ea580c]" : "text-[#8f4f4f] hover:bg-orange-50"
+                    "p-1 cursor-pointer transition-colors relative",
+                    isDrawing ? "text-[#ea580c]" : "text-[#5c3a3a] hover:text-[#8f4f4f]"
                 )}
                 onClick={() => setIsDrawing(true)}
               >
-                  <Pentagon className="w-5 h-5 stroke-[1.5px]" />
-                  {isDrawing && (
-                    <div className="absolute right-1 top-1/2 -translate-y-1/2 w-1 h-1 bg-[#ea580c] rounded-full" />
-                  )}
+                  <Pentagon className="w-6 h-6 stroke-[1.5px]" />
+                  {/* Active Indicator Dot if needed, but image doesn't show one explicitly, just color change usually */}
               </div>
           </TooltipTriggerComponent>
           
-          <div className="w-8 h-px bg-gray-200 my-1" />
+          {/* Divider */}
+          <div className="w-6 h-px bg-gray-200 my-1" />
 
           {/* Cursor Tool */}
           <TooltipTriggerComponent label="Select">
             <div 
                 className={cn(
-                    "p-3 cursor-pointer transition-colors rounded-md",
-                    !isDrawing ? "text-[#ea580c]" : "text-[#8f4f4f] hover:bg-orange-50"
+                    "p-1 cursor-pointer transition-colors",
+                    !isDrawing ? "text-[#ea580c]" : "text-[#5c3a3a] hover:text-[#8f4f4f]"
                 )}
                 onClick={() => setIsDrawing(false)}
             >
-                <MousePointer2 className="w-5 h-5 stroke-[1.5px]" />
+                <MousePointer2 className="w-6 h-6 stroke-[1.5px]" />
             </div>
           </TooltipTriggerComponent>
 
-           {/* Select Area Tool */}
-           <TooltipTriggerComponent label="Select Area">
-             <div className="p-3 cursor-pointer hover:bg-orange-50 text-[#8f4f4f] transition-colors rounded-md">
-                <Scaling className="w-5 h-5 stroke-[1.5px]" />
+           {/* External Link / Export / Fit Tool */}
+           <TooltipTriggerComponent label="Export / Fit">
+             <div className="p-1 cursor-pointer hover:text-[#8f4f4f] text-[#5c3a3a] transition-colors">
+                <ExternalLink className="w-6 h-6 stroke-[1.5px]" />
             </div>
            </TooltipTriggerComponent>
       </div>
