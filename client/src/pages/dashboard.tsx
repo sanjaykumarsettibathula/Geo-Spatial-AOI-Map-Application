@@ -23,65 +23,12 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-background font-sans">
+    <div className="relative h-screen w-screen overflow-hidden bg-background font-sans">
       {/* 
-        Main Layout Z-Index Structure:
-        1. MapView (Base Layer) - z-0
-        2. Left Navigation Rail - z-30 (Must be above map)
-        3. Sidebar Panel - z-20 (Must be above map)
+         Map Layer - Full Screen Background
+         z-0 to ensure it's behind everything
       */}
-
-      {/* Main Navigation Rail (Leftmost slim sidebar) */}
-      <div className="w-14 bg-[#2c2c2c] flex flex-col items-center py-4 gap-6 z-30 shadow-2xl text-gray-400 h-full flex-shrink-0">
-        {/* Brand/Logo Icon */}
-        <div className="p-0 mb-2 cursor-pointer">
-           <div className="w-8 h-8">
-              <svg viewBox="0 0 24 24" fill="none" className="w-full h-full">
-                <path d="M22 2L2 8L10 12L16 18L22 2Z" fill="#ea580c" stroke="#ea580c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M10 12L12 22L22 2" stroke="#ea580c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-           </div>
-        </div>
-        
-        <Tooltip>
-           <TooltipTrigger>
-              <div className="p-2 hover:text-white cursor-pointer transition-colors text-[#d4d4d8]">
-                <Home className="w-6 h-6" />
-              </div>
-           </TooltipTrigger>
-           <TooltipContent side="right">Home</TooltipContent>
-        </Tooltip>
-
-        <Tooltip>
-           <TooltipTrigger>
-               <div className="p-2 hover:text-white cursor-pointer transition-colors text-[#d4d4d8]">
-                  <LayoutGrid className="w-6 h-6" />
-                </div>
-           </TooltipTrigger>
-            <TooltipContent side="right">Projects</TooltipContent>
-        </Tooltip>
-      </div>
-
-      {/* Application Sidebar */}
-      <div className="z-20 h-full shadow-xl flex-shrink-0">
-        <Sidebar 
-          aois={aois} 
-          setAois={setAois} 
-          onStartDrawing={() => setIsDrawing(true)}
-          isDrawing={isDrawing}
-          onLocationSelect={handleLocationSelect}
-        />
-      </div>
-
-      {/* Map Area - Expands to fill the entire screen behind the sidebar? 
-          No, usually sidebars push content, but the user said: 
-          "the UI behind the menu slide is transparent and visible the moving of the map can be seen"
-          This implies the sidebar MIGHT be an overlay OR the map extends full width.
-          Given standard GIS layouts, let's make the map fill the remaining space, 
-          BUT to support the "transparent" look if requested (though the sidebar in screenshot is white opaque),
-          I will ensure the map is the background.
-      */}
-      <div className="flex-1 relative h-full z-0">
+      <div className="absolute inset-0 z-0">
         <MapView 
           aois={aois} 
           onAOICreated={handleAOICreated} 
@@ -89,6 +36,53 @@ export default function Dashboard() {
           setIsDrawing={setIsDrawing}
           center={mapCenter}
         />
+      </div>
+
+      {/* 
+        Left Overlay Container 
+        Contains Nav Rail and Sidebar
+        Pointer events allowed on children, but passed through on the container itself
+      */}
+      <div className="absolute top-0 left-0 bottom-0 z-10 flex pointer-events-none">
+        
+        {/* Navigation Rail - Pointer events enabled */}
+        <div className="w-16 bg-[#2c2c2c] flex flex-col items-center py-6 gap-8 shadow-2xl text-gray-400 h-full pointer-events-auto">
+          {/* Brand/Logo Icon */}
+          <div className="mb-2 cursor-pointer text-orange-500 hover:text-orange-400 transition-colors">
+             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22 2L2 8.5L10.5 11.5L15.5 18L22 2Z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+             </svg>
+          </div>
+          
+          <Tooltip>
+             <TooltipTrigger>
+                <div className="p-2 hover:text-white cursor-pointer transition-colors text-[#9ca3af]">
+                  <Home className="w-6 h-6" />
+                </div>
+             </TooltipTrigger>
+             <TooltipContent side="right">Home</TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+             <TooltipTrigger>
+                 <div className="p-2 hover:text-white cursor-pointer transition-colors text-[#9ca3af]">
+                    <LayoutGrid className="w-6 h-6" />
+                  </div>
+             </TooltipTrigger>
+              <TooltipContent side="right">Projects</TooltipContent>
+          </Tooltip>
+        </div>
+
+        {/* Sidebar Panel - Pointer events enabled */}
+        <div className="h-full pointer-events-auto shadow-2xl">
+          <Sidebar 
+            aois={aois} 
+            setAois={setAois} 
+            onStartDrawing={() => setIsDrawing(true)}
+            isDrawing={isDrawing}
+            onLocationSelect={handleLocationSelect}
+          />
+        </div>
       </div>
     </div>
   );

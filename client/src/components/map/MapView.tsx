@@ -61,10 +61,14 @@ const MapController = ({
       if (!isDrawing) return;
       setPoints((prev) => [...prev, e.latlng]);
     },
-    dblclick() {
-      if (!isDrawing || points.length < 3) return;
-      onComplete(points);
-      setPoints([]); // Reset after completion
+    dblclick(e) {
+      if (!isDrawing) return;
+      // Prevent the double click from adding a 3rd point in the same spot if click+dblclick fired rapidly
+      // Just finish the polygon
+      if (points.length >= 3) {
+        onComplete(points);
+        setPoints([]); // Reset after completion
+      }
     },
     mousemove(e) {
       if (isDrawing) {
@@ -82,25 +86,24 @@ const MapController = ({
   return (
     <>
       {points.map((p, i) => (
-        <Marker key={i} position={p} interactive={false} opacity={0.8} icon={new Icon.Default({ iconSize: [12, 20], iconAnchor: [6, 20] })} />
+        <Marker key={i} position={p} interactive={false} opacity={0.8} icon={new Icon.Default({ iconSize: [10, 16], iconAnchor: [5, 16] })} />
       ))}
       
       {/* Dynamic Drawing Line - Shows the live path */}
       {points.length > 0 && (
-        <>
-            <Polygon 
-                positions={currentPath} 
-                pathOptions={{ 
-                    color: "#fde68a", // Light beige/yellow 
-                    weight: 3,
-                    opacity: 1,
-                    fillColor: "#fde68a", 
-                    fillOpacity: 0.2,
-                    dashArray: "5, 10"
-                }} 
-            />
-             {/* Also draw a polyline for the border to be clearer */}
-        </>
+        <Polygon 
+            positions={currentPath} 
+            pathOptions={{ 
+                color: "#fde68a", // Light beige/yellow 
+                weight: 3,
+                opacity: 1,
+                fillColor: "#fde68a", 
+                fillOpacity: 0.1,
+                dashArray: "10, 10", // Dashed line while drawing
+                lineCap: "round",
+                lineJoin: "round"
+            }} 
+        />
       )}
     </>
   );
@@ -136,12 +139,6 @@ export default function MapView({ aois, onAOICreated, isDrawing, setIsDrawing, c
         ref={mapRef}
         doubleClickZoom={false} // Disable double click zoom to allow double click for finishing polygon
       >
-        {/* Base Layer: OpenStreetMap for reference (or could be blank if WMS covers everything) */}
-        {/* <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-        /> */}
-
         {/* WMS Layer: NRW DOP */}
         <WMSTileLayer
           url="https://www.wms.nrw.de/geobasis/wms_nw_dop"
@@ -175,69 +172,71 @@ export default function MapView({ aois, onAOICreated, isDrawing, setIsDrawing, c
             />
           )
         ))}
-
+        
+        {/* Native Leaflet Zoom Control - positioned to match screenshot (Top Right, but slightly offset) */}
         <ZoomControl position="topright" />
       </MapContainer>
 
-      {/* Floating Drawing Toolbar (Right Side - Matches Screenshot) */}
-      <div className="absolute bottom-8 right-4 z-[1000] flex flex-col bg-white rounded-lg shadow-xl overflow-hidden w-12 items-center py-2 gap-4">
+      {/* Floating Drawing Toolbar (Right Side) */}
+      <div className="absolute bottom-12 right-4 z-[1000] flex flex-col bg-white rounded-xl shadow-2xl overflow-hidden w-14 items-center py-2 gap-1 border border-gray-100">
           {/* Line Tool */}
           <TooltipTriggerComponent label="Draw Line">
-             <div className="p-2 cursor-pointer hover:text-primary text-gray-400 transition-colors">
-                <Activity className="w-5 h-5 rotate-90" />
+             <div className="p-3 cursor-pointer hover:bg-orange-50 text-[#8f4f4f] transition-colors rounded-md">
+                <Activity className="w-5 h-5 rotate-90 stroke-[1.5px]" />
              </div>
           </TooltipTriggerComponent>
 
            {/* Curve Tool */}
            <TooltipTriggerComponent label="Draw Curve">
-             <div className="p-2 cursor-pointer hover:text-primary text-gray-400 transition-colors">
-                <Spline className="w-5 h-5" />
+             <div className="p-3 cursor-pointer hover:bg-orange-50 text-[#8f4f4f] transition-colors rounded-md">
+                <Spline className="w-5 h-5 stroke-[1.5px]" />
              </div>
           </TooltipTriggerComponent>
 
-          {/* Polygon Tool - ACTIVE for this demo */}
-          <TooltipTriggerComponent label="Draw Polygon (Click points, Double click to finish)">
+          {/* Polygon Tool - ACTIVE */}
+          <TooltipTriggerComponent label="Draw Polygon">
               <div 
                 className={cn(
-                    "p-2 cursor-pointer transition-colors relative",
-                    isDrawing ? "text-primary" : "text-gray-400 hover:text-primary"
+                    "p-3 cursor-pointer transition-colors relative rounded-md",
+                    isDrawing ? "bg-orange-50 text-[#ea580c]" : "text-[#8f4f4f] hover:bg-orange-50"
                 )}
                 onClick={() => setIsDrawing(true)}
               >
-                  <Pentagon className="w-5 h-5" />
+                  <Pentagon className="w-5 h-5 stroke-[1.5px]" />
                   {isDrawing && (
-                    <div className="absolute right-0 top-0 bottom-0 w-1 bg-primary rounded-l-full" />
+                    <div className="absolute right-1 top-1/2 -translate-y-1/2 w-1 h-1 bg-[#ea580c] rounded-full" />
                   )}
               </div>
           </TooltipTriggerComponent>
           
-          <div className="w-8 h-px bg-gray-200" />
+          <div className="w-8 h-px bg-gray-200 my-1" />
 
           {/* Cursor Tool */}
-          <TooltipTriggerComponent label="Select / Move">
+          <TooltipTriggerComponent label="Select">
             <div 
                 className={cn(
-                    "p-2 cursor-pointer transition-colors",
-                    !isDrawing ? "text-primary" : "text-gray-400 hover:text-primary"
+                    "p-3 cursor-pointer transition-colors rounded-md",
+                    !isDrawing ? "text-[#ea580c]" : "text-[#8f4f4f] hover:bg-orange-50"
                 )}
                 onClick={() => setIsDrawing(false)}
             >
-                <MousePointer2 className="w-5 h-5" />
+                <MousePointer2 className="w-5 h-5 stroke-[1.5px]" />
             </div>
           </TooltipTriggerComponent>
 
            {/* Select Area Tool */}
            <TooltipTriggerComponent label="Select Area">
-             <div className="p-2 cursor-pointer hover:text-primary text-gray-400 transition-colors">
-                <Scaling className="w-5 h-5" />
+             <div className="p-3 cursor-pointer hover:bg-orange-50 text-[#8f4f4f] transition-colors rounded-md">
+                <Scaling className="w-5 h-5 stroke-[1.5px]" />
             </div>
            </TooltipTriggerComponent>
       </div>
       
-      {/* Status Badge - Only show if drawing */}
+      {/* Helper Status Badge */}
       {isDrawing && (
-         <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] bg-black/80 text-white px-4 py-2 rounded-md shadow-lg animate-in fade-in slide-in-from-top-4 font-medium text-sm flex items-center gap-2 backdrop-blur-md border border-white/10">
-            <span>Click to add points • Double-click to finish</span>
+         <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] bg-black/80 text-white px-4 py-2 rounded-full shadow-lg animate-in fade-in slide-in-from-top-4 font-medium text-xs tracking-wide flex items-center gap-2 backdrop-blur-md border border-white/10">
+            <div className="w-2 h-2 bg-[#ea580c] rounded-full animate-pulse" />
+            <span>Click to place points • Double-click to finish</span>
          </div>
       )}
     </div>
@@ -249,6 +248,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 const TooltipTriggerComponent = ({ children, label }: { children: React.ReactNode, label: string }) => (
     <Tooltip>
         <TooltipTrigger asChild>{children}</TooltipTrigger>
-        <TooltipContent side="left">{label}</TooltipContent>
+        <TooltipContent side="left" className="bg-black text-white border-none text-xs">{label}</TooltipContent>
     </Tooltip>
 );
