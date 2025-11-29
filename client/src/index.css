@@ -9,42 +9,42 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  
+
   /* Terra Cotta / Earth Tones Theme */
   --color-background: hsl(30 20% 98%); /* Soft beige background */
   --color-foreground: hsl(20 10% 20%); /* Dark earth text */
-  
+
   --color-card: hsl(0 0% 100%);
   --color-card-foreground: hsl(20 10% 20%);
-  
+
   --color-popover: hsl(0 0% 100%);
   --color-popover-foreground: hsl(20 10% 20%);
-  
+
   --color-primary: hsl(25 70% 50%); /* Strong Terra Cotta Orange */
   --color-primary-foreground: hsl(0 0% 100%);
-  
+
   --color-secondary: hsl(30 30% 90%); /* Light beige for secondary */
   --color-secondary-foreground: hsl(25 70% 30%);
-  
+
   --color-muted: hsl(30 10% 92%);
   --color-muted-foreground: hsl(20 5% 45%);
-  
+
   --color-accent: hsl(25 70% 95%);
   --color-accent-foreground: hsl(25 70% 40%);
-  
+
   --color-destructive: hsl(0 84% 60%);
   --color-destructive-foreground: hsl(0 0% 98%);
-  
+
   --color-border: hsl(30 10% 85%);
   --color-input: hsl(30 10% 85%);
   --color-ring: hsl(25 70% 50%);
-  
+
   --color-chart-1: hsl(25 70% 50%);
   --color-chart-2: hsl(173 58% 39%);
   --color-chart-3: hsl(197 37% 24%);
   --color-chart-4: hsl(43 74% 66%);
   --color-chart-5: hsl(27 87% 67%);
-  
+
   --color-sidebar: hsl(0 0% 100%);
   --color-sidebar-foreground: hsl(20 10% 20%);
   --color-sidebar-primary: hsl(25 70% 50%);
@@ -86,4 +86,30 @@
 .leaflet-bar a:hover {
   background-color: #f9f9f9 !important;
   color: #ea580c !important; /* Primary Orange */
+}
+
+/* Custom button styles for AOI functionality */
+.bg-amber-200 {
+  background-color: #b77f31;
+}
+.hover\:bg-amber-300:hover {
+  background-color: #895b29;
+}
+.text-amber-900 {
+  color: #78350f;
+}
+
+/* Update the disabled state for the confirm button */
+.bg-gray-200:disabled {
+  background-color: #e5e7eb !important;
+  color: #9ca3af !important;
+  cursor: not-allowed !important;
+}
+
+/* Ensure hover state works for the gray button */
+.bg-gray-500 {
+  background-color: #6b7280;
+}
+.hover\:bg-gray-600:hover {
+  background-color: #4b5563;
 }

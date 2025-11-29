@@ -1,0 +1,75 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e2]:
+  - region "Notifications (F8)":
+    - list
+  - generic [ref=e3]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - generic:
+          - generic [ref=e7]:
+            - button "Zoom in" [ref=e8] [cursor=pointer]: +
+            - button "Zoom out" [ref=e9] [cursor=pointer]: −
+          - generic [ref=e10]:
+            - link "Leaflet" [ref=e11] [cursor=pointer]:
+              - /url: https://leafletjs.com
+              - img [ref=e12]
+              - text: Leaflet
+            - text: "| Geobasis NRW"
+      - generic [ref=e16]:
+        - img [ref=e18] [cursor=pointer]
+        - img [ref=e21] [cursor=pointer]
+        - generic [ref=e26] [cursor=pointer]:
+          - img [ref=e27]
+          - img [ref=e29]
+        - img [ref=e34] [cursor=pointer]
+        - img [ref=e37] [cursor=pointer]
+    - generic:
+      - generic [ref=e42]:
+        - img [ref=e44] [cursor=pointer]
+        - button [ref=e46]:
+          - img [ref=e48] [cursor=pointer]
+        - button [ref=e51]:
+          - img [ref=e53] [cursor=pointer]
+        - button [ref=e58]:
+          - img [ref=e60] [cursor=pointer]
+        - button [ref=e63]:
+          - img [ref=e65] [cursor=pointer]
+      - generic [ref=e69]:
+        - generic [ref=e70]:
+          - img [ref=e71] [cursor=pointer]
+          - heading "Define Project Scope" [level=1] [ref=e73]
+        - generic [ref=e77]:
+          - heading "Select Base Image" [level=3] [ref=e79]:
+            - button "Select Base Image" [ref=e80]:
+              - generic [ref=e81]:
+                - generic [ref=e84]: Select Base Image
+                - img [ref=e85]
+              - img [ref=e86]
+          - generic [ref=e88]:
+            - heading "Define Area of Interest" [level=3] [ref=e89]:
+              - button "Define Area of Interest" [expanded] [ref=e90]:
+                - generic [ref=e91]:
+                  - generic [ref=e94]: Define Area of Interest
+                  - img [ref=e95]
+                - img [ref=e96]
+            - region "Define Area of Interest" [ref=e98]:
+              - generic [ref=e101]:
+                - generic [ref=e102]: Define the area(s) where you will apply your object count & detection model
+                - generic [ref=e103]: "Options:"
+                - generic [ref=e104] [cursor=pointer]:
+                  - generic [ref=e105]:
+                    - img [ref=e106]
+                    - generic [ref=e109]: Search for a city, town...
+                  - generic [ref=e110]: or draw area on map
+                - generic [ref=e111] [cursor=pointer]:
+                  - img [ref=e112]
+                  - generic [ref=e116]: Uploading a shape file
+          - heading "Define Objects" [level=3] [ref=e118]:
+            - button "Define Objects" [ref=e119]:
+              - generic [ref=e120]:
+                - generic [ref=e123]: Define Objects
+                - img [ref=e124]
+              - img [ref=e125]
+```
